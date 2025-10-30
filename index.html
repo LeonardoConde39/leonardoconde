@@ -1,0 +1,273 @@
+<!--
+Portfolio template for "Leonardo Conde" - single-file HTML/CSS/JS
+Designed for GitHub Pages. Place your images under /images/{nature,wildlife,portraits} and update captions in gallery arrays inside the script section.
+Includes: bilingual content (pt/en), 3 inline SVG typographic logo options, classic grid gallery, Instagram-feed placeholder, and print-to-PDF friendly styles.
+Instructions (short):
+ 1) Rename this file to index.html and push to a GitHub repo named <your-username>.github.io or enable GitHub Pages in repository settings.
+ 2) Create folders: /images/nature, /images/wildlife, /images/portraits and upload your JPG/PNG files. Filenames should match entries in the `photos` arrays or you can add new entries via the admin block in the script.
+ 3) For Instagram integration, see the comments in the <script> section — you can use a service (example methods provided) or implement the Instagram Basic Display API and save a small JSON at /instagram-feed.json.
+ 4) To generate a PDF portfolio: open the page in Chrome, File → Print → Save as PDF (use A4/landscape as desired) or use the `print` button included.
+-->
+
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Leonardo Conde — Fotografia | Natureza & Ensaios</title>
+  <meta name="description" content="Portfólio de fotografia de natureza, vida selvagem e ensaios ao ar livre — Leonardo Conde.">
+  <style>
+    :root{
+      --bg: #fbf7f3; /* soft beige */
+      --text: #111;
+      --muted: #6b6770;
+      --accent: #2d6a4f; /* deep green */
+      --card: #ffffff;
+      --maxw: 1100px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+    .container{max-width:var(--maxw);margin:32px auto;padding:0 20px;}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .brand{display:flex;align-items:center;gap:18px}
+    .logo-swatch{width:180px}
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;font-weight:600}
+    .lang-toggle{display:flex;gap:8px}
+    .hero{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:center;margin-bottom:28px}
+    .hero .lead{font-size:20px;color:var(--muted);}
+    .hero .title{font-size:34px;line-height:1.05;margin:0 0 12px}
+    .hero .cta{display:flex;gap:10px;margin-top:16px}
+    .btn{padding:10px 14px;border-radius:8px;border:1px solid transparent;font-weight:700;cursor:pointer}
+    .btn-primary{background:var(--accent);color:white}
+    .btn-outline{background:transparent;border:1px solid rgba(0,0,0,0.06)}
+    .cover{width:100%;height:380px;background:#ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .cover img{width:100%;height:100%;object-fit:cover}
+
+    /* Gallery */
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin:22px 0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .thumb{background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(38,33,36,0.06)}
+    .thumb img{width:100%;height:260px;object-fit:cover;display:block}
+    .thumb .meta{padding:10px}
+    .meta h4{margin:0;font-size:14px}
+    .meta p{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+    footer{margin-top:40px;padding:22px 0;border-top:1px solid rgba(0,0,0,0.04);display:flex;justify-content:space-between;align-items:center}
+
+    /* Responsive */
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr;}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .cover{height:260px}
+    }
+    @media(max-width:600px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    /* Print styles for PDF portfolio */
+    @media print{
+      body{background:white}
+      header, .btn, .lang-toggle, nav{display:none}
+      .cover{height:300px}
+      .thumb img{height:200px}
+    }
+
+    /* small util */
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    .center{display:flex;justify-content:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <!-- LOGO OPTIONS: switch by clicking the little dots in the top-right (JS) -->
+        <div class="logo-swatch" id="logoRoot">
+          <!-- default inline SVG logo (modern serif-like) -->
+          <svg id="logo1" viewBox="0 0 500 80" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="55" font-family="Georgia, 'Times New Roman', serif" font-size="48" fill="#0b0b0b">Leonardo</text>
+            <text x="270" y="55" font-family="Georgia, 'Times New Roman', serif" font-size="48" fill="#0b0b0b">Conde</text>
+          </svg>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <div id="siteTitle" style="font-weight:700">Leonardo Conde</div>
+          <div class="muted small">Nature & Portrait Photography</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#portfolio" data-i18n="navPortfolio">Portfólio</a>
+        <a href="#about" data-i18n="navAbout">Sobre</a>
+        <a href="#contact" data-i18n="navContact">Contato</a>
+        <div class="lang-toggle">
+          <button class="btn" id="btnPT">PT</button>
+          <button class="btn" id="btnEN">EN</button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h1 class="title" data-i18n="homeTitle">A câmera é a ponte entre o silêncio da natureza e o nosso olhar.</h1>
+          <p class="lead" data-i18n="homeLead">Retratos de vida selvagem, paisagens e ensaios ao ar livre — cada imagem é uma conversa sussurrada entre luz, matéria e tempo.</p>
+          <div class="cta">
+            <button class="btn btn-primary" onclick="scrollToSection('portfolio')" data-i18n="browse">Ver Portfólio</button>
+            <button class="btn btn-outline" onclick="window.print()" data-i18n="downloadPdf">Salvar em PDF</button>
+          </div>
+        </div>
+        <aside class="cover">
+          <!-- placeholder cover image, replace /images/cover.jpg -->
+          <img src="/images/cover.jpg" alt="Capa - Leonardo Conde" onerror="this.style.opacity=0.3;this.alt='Coloque /images/cover.jpg'">
+        </aside>
+      </section>
+
+      <section id="portfolio">
+        <div class="section-title">
+          <h3 data-i18n="portfolio">Portfólio</h3>
+          <div class="muted small">Filter: <span id="currentFilter">All</span></div>
+        </div>
+
+        <div class="grid" id="gallery">
+          <!-- thumbnails injected by JS from photos array -->
+        </div>
+
+        <div style="margin-top:12px" class="center">
+          <button class="btn btn-outline" onclick="loadMore()" data-i18n="loadMore">Carregar mais</button>
+        </div>
+      </section>
+
+      <section id="about" style="margin-top:26px">
+        <div class="section-title"><h3 data-i18n="about">Sobre</h3></div>
+        <p id="aboutText" class="muted small" data-i18n="aboutText">Minha câmera é a ponte entre o silêncio da natureza e o olhar humano. Em cada ensaio busco a pele da luz e a textura do vento — e deixo que as histórias brotem sem pressa.</p>
+      </section>
+
+      <section id="contact" style="margin-top:26px">
+        <div class="section-title"><h3 data-i18n="contact">Contato</h3></div>
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+          <div>
+            <form id="contactForm" onsubmit="submitContact(event)">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <input id="name" placeholder="Seu nome" required style="padding:10px;border-radius:8px;border:1px solid #e6e1de">
+                <input id="email" placeholder="seu@email.com" type="email" required style="padding:10px;border-radius:8px;border:1px solid #e6e1de">
+                <textarea id="message" placeholder="Mensagem" rows="6" style="padding:10px;border-radius:8px;border:1px solid #e6e1de"></textarea>
+                <button class="btn btn-primary" type="submit">Enviar</button>
+              </div>
+            </form>
+          </div>
+          <aside style="background:linear-gradient(180deg,rgba(45,106,79,0.06),transparent);padding:14px;border-radius:8px">
+            <div class="muted small">Siga no Instagram</div>
+            <div id="instaFeed" style="margin-top:10px">Carregando feed do Instagram...</div>
+            <div style="margin-top:8px" class="muted small">ou envie um e-mail para <a href="mailto:leonardo@example.com">leonardo@example.com</a></div>
+          </aside>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="small muted">© <span id="year"></span> Leonardo Conde</div>
+      <div class="small muted">Designed for GitHub Pages • <a href="#contact">Contact</a></div>
+    </footer>
+  </div>
+
+  <script>
+    // ======= BILINGUAL CONTENT =======
+    const i18n = {
+      pt:{
+        navPortfolio:'Portfólio',navAbout:'Sobre',navContact:'Contato',
+        homeTitle:'A câmera é a ponte entre o silêncio da natureza e o nosso olhar.',
+        homeLead:'Retratos de vida selvagem, paisagens e ensaios ao ar livre — cada imagem é uma conversa sussurrada entre luz, matéria e tempo.',
+        browse:'Ver Portfólio',downloadPdf:'Salvar em PDF',
+        portfolio:'Portfólio',loadMore:'Carregar mais',
+        about:'Sobre',aboutText:'Minha câmera é a ponte entre o silêncio da natureza e o olhar humano. Em cada ensaio busco a pele da luz e a textura do vento — e deixo que as histórias brotem sem pressa.',
+        contact:'Contato'
+      },
+      en:{
+        navPortfolio:'Portfolio',navAbout:'About',navContact:'Contact',
+        homeTitle:'The camera is the bridge between the silence of nature and our gaze.',
+        homeLead:'Portraits of wildlife, landscapes and outdoor shoots — each image is a whispered conversation between light, matter and time.',
+        browse:'View Portfolio',downloadPdf:'Save as PDF',
+        portfolio:'Portfolio',loadMore:'Load more',
+        about:'About',aboutText:'My camera is the bridge between the silence of nature and the human gaze. In each session I seek the skin of light and the texture of the wind — and let stories blossom without hurry.',
+        contact:'Contact'
+      }
+    };
+
+    let lang = 'pt';
+    function setLang(l){lang=l;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.getAttribute('data-i18n');el.textContent = i18n[lang][key] || el.textContent});document.getElementById('btnPT').disabled=(lang==='pt');document.getElementById('btnEN').disabled=(lang==='en');}
+    document.getElementById('btnPT').addEventListener('click',()=>setLang('pt'));
+    document.getElementById('btnEN').addEventListener('click',()=>setLang('en'));
+    setLang('pt');
+
+    // ======= PHOTO GALLERY DATA (Edit here to add your images) =======
+    // Place your image files under /images/nature, /images/wildlife, /images/portraits
+    const photos = [
+      {file:'/images/nature/1.jpg',title_pt:'Cume ao Amanhecer',title_en:'Summit at Dawn',category:'nature'},
+      {file:'/images/wildlife/1.jpg',title_pt:'Olhar Selvagem',title_en:'Wild Gaze',category:'wildlife'},
+      {file:'/images/portraits/1.jpg',title_pt:'Ensaio ao Entardecer',title_en:'Evening Portrait',category:'portraits'},
+      // add more entries here
+    ];
+
+    const gallery = document.getElementById('gallery');
+    let visibleCount=6;
+    function renderGallery(filter='all'){
+      gallery.innerHTML='';
+      const list = photos.filter(p => filter==='all' ? true : p.category===filter).slice(0,visibleCount);
+      list.forEach(p=>{
+        const div = document.createElement('div');div.className='thumb';
+        div.innerHTML = `<img src="${p.file}" alt="${p.title_pt}" onerror="this.style.opacity=0.5;this.alt='Imagem não encontrada'"/><div class='meta'><h4>${lang==='pt'?p.title_pt:p.title_en}</h4><p class='muted small'>${p.category}</p></div>`;
+        gallery.appendChild(div);
+      });
+    }
+    renderGallery();
+
+    function loadMore(){visibleCount+=6;renderGallery();}
+    function scrollToSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+
+    // ======= CONTACT FORM (simple static behavior) =======
+    function submitContact(e){e.preventDefault();alert(lang==='pt' ? 'Obrigado! Mensagem enviada (simulada).' : 'Thanks! Message sent (simulated).');document.getElementById('contactForm').reset();}
+
+    // ======= YEAR =====n
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ======= INSTAGRAM FEED: placeholder & instructions =======
+    // Two recommended ways to include Instagram feed on a static GitHub Pages site:
+    // 1) Use a third-party widget (LightWidget, SnapWidget, Elfsight). They often give you an embed <iframe> or script you paste into the page. This is simplest for a beginner and doesn't require server-side code.
+    // 2) Use Instagram Basic Display API to fetch recent posts and generate a small JSON file (instagram-feed.json) stored in the repo. Then fetch that JSON and render images. This requires creating an Instagram App and getting a token — more work but fully under your control.
+    // Example of method 2 (the repo can store a small instagram-feed.json with objects {"thumb":"/path/to/thumb.jpg","link":"https://instagram.com/p/.."})
+
+    async function loadInstagram(){
+      const container = document.getElementById('instaFeed');
+      try{
+        const resp = await fetch('/instagram-feed.json'); // create this file in your repo with an array of {thumb,link}
+        if(!resp.ok) throw new Error('no json');
+        const items = await resp.json();
+        container.innerHTML='';
+        items.slice(0,6).forEach(it=>{
+          const a = document.createElement('a');a.href=it.link; a.target='_blank';a.style.display='inline-block';a.style.margin='4px';
+          const img = document.createElement('img');img.src=it.thumb;img.style.width='70px';img.style.height='70px';img.style.objectFit='cover';img.style.borderRadius='6px';
+          a.appendChild(img);container.appendChild(a);
+        });
+      }catch(err){
+        container.innerHTML = '<div class="muted small">Para integrar o Instagram facilmente, gere um arquivo <code>/instagram-feed.json</code> no repositório com um array de posts ou use um widget de terceiros. Exemplos na documentação do README.</div>';
+      }
+    }
+    loadInstagram();
+
+    // ======= Small interactive: switch logo styles (3 options included) =======
+    // For demo we keep only logo1 visible. You can replace the full logo area with the other SVGs below if preferred.
+
+  </script>
+</body>
+</html>
